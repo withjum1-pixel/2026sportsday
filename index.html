@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 신원초 체육대회 만족도 조사</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: linear-gradient(135deg,#e3f2fd,#fce4ec); min-height: 100vh; padding: 24px 16px 48px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .header { background: linear-gradient(135deg,#5c6bc0,#7c4dff); border-radius: 20px; padding: 28px 24px; text-align: center; margin-bottom: 20px; color: #fff; box-shadow: 0 6px 24px rgba(92,107,192,0.35); }
+  .header h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .header p { font-size: 14px; opacity: 0.9; }
+  .setup-bar { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .setup-bar input { flex: 1; padding: 8px 12px; border-radius: 20px; border: none; font-size: 12px; max-width: 280px; }
+  .setup-bar button { background: rgba(255,255,255,0.3); color: #fff; border: 1px solid rgba(255,255,255,0.5); border-radius: 20px; padding: 8px 14px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .status { margin-top: 8px; font-size: 12px; background: rgba(255,255,255,0.2); border-radius: 8px; padding: 4px 12px; display: inline-block; }
+  .card { background: #fff; border-radius: 18px; padding: 24px 20px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .card h3 { color: #5c6bc0; font-size: 16px; margin-bottom: 16px; }
+  .row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .field { flex: 1; }
+  label { font-size: 13px; color: #888; display: block; margin-bottom: 4px; }
+  select, input[type=text], textarea {
+    width: 100%; padding: 10px 12px; border: 2px solid #e8eaf6; border-radius: 10px;
+    font-size: 15px; outline: none; background: #f8f9ff; font-family: inherit;
+  }
+  textarea { resize: vertical; font-size: 14px; }
+  .sat-btn {
+    display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+    border-radius: 12px; border: 2px solid #f0f0f0; background: #fafafa;
+    cursor: pointer; width: 100%; margin-bottom: 10px; text-align: left;
+    transition: all 0.15s; font-size: 16px;
+  }
+  .sat-btn .emoji { font-size: 26px; }
+  .sat-btn .check { margin-left: auto; font-size: 20px; }
+  .opinion-label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 6px; }
+  .good-label { color: #4caf50; }
+  .bad-label { color: #f44336; }
+  .good-area { border-color: #c8e6c9 !important; }
+  .bad-area { border-color: #ffcdd2 !important; }
+  .error { background: #fff3e0; color: #e65100; border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; font-size: 14px; text-align: center; }
+  .submit-btn {
+    width: 100%; background: linear-gradient(90deg,#7c4dff,#5c6bc0);
+    color: #fff; border: none; border-radius: 50px; padding: 16px;
+    font-size: 18px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(124,77,255,0.4); letter-spacing: -0.5px;
+  }
+  .submit-btn:disabled { background: #bbb; box-shadow: none; cursor: not-allowed; }
+  .footer { text-align: center; color: #aaa; font-size: 12px; margin-top: 12px; }
+  #done { display: none; text-align: center; padding: 48px 40px; }
+  #done .big { font-size: 72px; margin-bottom: 16px; }
+  #done h2 { color: #5c6bc0; margin-bottom: 8px; font-size: 24px; }
+  #done p { color: #777; line-height: 1.6; margin-bottom: 24px; }
+  #done button { background: linear-gradient(90deg,#7c4dff,#5c6bc0); color: #fff; border: none; border-radius: 50px; padding: 12px 32px; font-size: 16px; cursor: pointer; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 완료 화면 -->
+  <div class="card" id="done">
+    <div class="big">🎉</div>
+    <h2>제출 완료!</h2>
+    <p>소중한 의견을 남겨줘서 고마워요!<br>내년 체육대회는 더 재미있게 만들게요 😊</p>
+    <button onclick="reset()">다시 작성하기</button>
+  </div>
+
+  <!-- 설문 화면 -->
+  <div id="survey">
+    <!-- 헤더 -->
+    <div class="header">
+      <div style="font-size:48px;margin-bottom:8px">🏃‍♂️🎽🏅</div>
+      <h1>2026 신원초 체육대회</h1>
+      <p>만족도 조사</p>
+    </div>
+
+    <!-- 내 정보 -->
+    <div class="card">
+      <h3>👤 내 정보</h3>
+      <div class="row">
+        <div class="field">
+          <label>학년 *</label>
+          <select id="grade">
+            <option value="">선택</option>
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>반 *</label>
+          <select id="classNum">
+            <option value="">선택</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label>이름 *</label>
+        <input type="text" id="name" placeholder="이름을 입력하세요" />
+      </div>
+    </div>
+
+    <!-- 만족도 -->
+    <div class="card">
+      <h3>⭐ 체육대회가 어땠나요? *</h3>
+      <div id="satBtns"></div>
+    </div>
+
+    <!-- 의견 -->
+    <div class="card">
+      <h3>✏️ 의견 (선택)</h3>
+      <div style="margin-bottom:14px">
+        <span class="opinion-label good-label">👍 좋았던 점</span>
+        <textarea id="good" class="good-area" rows="3" placeholder="체육대회에서 좋았던 점을 써주세요!"></textarea>
+      </div>
+      <div>
+        <span class="opinion-label bad-label">👎 아쉬웠던 점</span>
+        <textarea id="bad" class="bad-area" rows="3" placeholder="아쉬웠던 점도 알려주세요!"></textarea>
+      </div>
+    </div>
+
+    <div class="error" id="errorMsg" style="display:none"></div>
+    <button class="submit-btn" id="submitBtn" onclick="submit()">🚀 제출하기</button>
+    <p class="footer">2026 신원초등학교 체육대회 만족도 조사</p>
+  </div>
+</div>
+
+<script>
+const SAT = [
+  { value:"매우만족", emoji:"😄", color:"#4CAF50" },
+  { value:"만족",     emoji:"🙂", color:"#8BC34A" },
+  { value:"보통",     emoji:"😐", color:"#FFC107" },
+  { value:"불만족",   emoji:"😕", color:"#FF9800" },
+  { value:"매우불만족",emoji:"😢", color:"#F44336" },
+];
+
+let selected = "";
+let scriptUrl = "https://script.google.com/macros/s/AKfycbwyTK3Vtpsssu9aKvePaWJ5Q3O1hrRt9ZhkONvvYtAYBaarjoKQyAp5GCdjgR2g_u-B/exec";
+
+// URL 고정됨 (설정 불필요)
+
+
+// 만족도 버튼 렌더
+const container = document.getElementById("satBtns");
+SAT.forEach(s => {
+  const btn = document.createElement("button");
+  btn.className = "sat-btn";
+  btn.id = "sat_" + s.value;
+  btn.innerHTML = `<span class="emoji">${s.emoji}</span><span class="label">${s.value}</span>`;
+  btn.onclick = () => selectSat(s);
+  container.appendChild(btn);
+});
+
+function selectSat(s) {
+  selected = s.value;
+  SAT.forEach(x => {
+    const btn = document.getElementById("sat_" + x.value);
+    btn.style.border = "2px solid #f0f0f0";
+    btn.style.background = "#fafafa";
+    btn.querySelector(".label").style.color = "#555";
+    btn.querySelector(".label").style.fontWeight = "500";
+    const chk = btn.querySelector(".check");
+    if (chk) chk.remove();
+  });
+  const btn = document.getElementById("sat_" + s.value);
+  btn.style.border = `2px solid ${s.color}`;
+  btn.style.background = s.color + "18";
+  btn.querySelector(".label").style.color = s.color;
+  btn.querySelector(".label").style.fontWeight = "700";
+  const chk = document.createElement("span");
+  chk.className = "check";
+  chk.style.color = s.color;
+  chk.textContent = "✓";
+  btn.appendChild(chk);
+}
+
+function saveUrl() {
+  const url = document.getElementById("urlInput").value.trim();
+  if (!url.startsWith("https://script.google.com")) {
+    alert("올바른 Google Apps Script URL을 입력해주세요.");
+    return;
+  }
+  scriptUrl = url;
+  localStorage.setItem("scriptUrl", url);
+  document.getElementById("statusBadge").textContent = "✅ 구글 시트 연동됨";
+}
+
+async function submit() {
+  const grade = document.getElementById("grade").value;
+  const classNum = document.getElementById("classNum").value;
+  const name = document.getElementById("name").value.trim();
+  const errEl = document.getElementById("errorMsg");
+
+  if (!grade || !classNum || !name || !selected) {
+    errEl.style.display = "block";
+    errEl.textContent = "⚠️ 학년, 반, 이름, 만족도는 필수 항목이에요!";
+    return;
+  }
+  errEl.style.display = "none";
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "제출 중...";
+
+  const params = new URLSearchParams({
+    grade, classNum, name,
+    satisfaction: selected,
+    good: document.getElementById("good").value || "",
+    bad: document.getElementById("bad").value || "",
+  });
+
+  if (scriptUrl) {
+    await new Promise(resolve => {
+      const img = new Image();
+      img.onload = img.onerror = resolve;
+      img.src = scriptUrl + "?" + params.toString();
+      setTimeout(resolve, 4000);
+    });
+  }
+
+  document.getElementById("survey").style.display = "none";
+  document.getElementById("done").style.display = "block";
+}
+
+function reset() {
+  selected = "";
+  document.getElementById("grade").value = "";
+  document.getElementById("classNum").value = "";
+  document.getElementById("name").value = "";
+  document.getElementById("good").value = "";
+  document.getElementById("bad").value = "";
+  document.getElementById("submitBtn").disabled = false;
+  document.getElementById("submitBtn").textContent = "🚀 제출하기";
+  SAT.forEach(x => {
+    const btn = document.getElementById("sat_" + x.value);
+    btn.style.border = "2px solid #f0f0f0";
+    btn.style.background = "#fafafa";
+    btn.querySelector(".label").style.color = "#555";
+    btn.querySelector(".label").style.fontWeight = "500";
+    const chk = btn.querySelector(".check");
+    if (chk) chk.remove();
+  });
+  document.getElementById("survey").style.display = "block";
+  document.getElementById("done").style.display = "none";
+}
+</script>
+</body>
+</html>
