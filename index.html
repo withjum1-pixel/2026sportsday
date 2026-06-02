@@ -20,6 +20,7 @@
   .row { display: flex; gap: 10px; margin-bottom: 12px; }
   .field { flex: 1; }
   label { font-size: 13px; color: #888; display: block; margin-bottom: 4px; }
+  select option[disabled] { color: #ccc; }
   select, input[type=text], textarea {
     width: 100%; padding: 10px 12px; border: 2px solid #e8eaf6; border-radius: 10px;
     font-size: 15px; outline: none; background: #f8f9ff; font-family: inherit;
@@ -80,7 +81,7 @@
       <div class="row">
         <div class="field">
           <label>학년 *</label>
-          <select id="grade">
+          <select id="grade" onchange="updateClass()">
             <option value="">선택</option>
             <option>1</option><option>2</option><option>3</option>
             <option>4</option><option>5</option><option>6</option>
@@ -89,9 +90,7 @@
         <div class="field">
           <label>반 *</label>
           <select id="classNum">
-            <option value="">선택</option>
-            <option>1</option><option>2</option><option>3</option><option>4</option>
-            <option>5</option><option>6</option><option>7</option>
+            <option value="">학년 먼저 선택</option>
           </select>
         </div>
       </div>
@@ -137,6 +136,21 @@ const SAT = [
 
 let selected = "";
 let scriptUrl = "https://script.google.com/macros/s/AKfycbwyTK3Vtpsssu9aKvePaWJ5Q3O1hrRt9ZhkONvvYtAYBaarjoKQyAp5GCdjgR2g_u-B/exec";
+
+const MAX_CLASS = { 1:7, 2:7, 3:7, 4:8, 5:10, 6:9 };
+
+function updateClass() {
+  const grade = document.getElementById("grade").value;
+  const sel = document.getElementById("classNum");
+  sel.innerHTML = '<option value="">선택</option>';
+  if (!grade) return;
+  const max = MAX_CLASS[grade];
+  for (let i = 1; i <= max; i++) {
+    const opt = document.createElement("option");
+    opt.value = i; opt.textContent = i + "반";
+    sel.appendChild(opt);
+  }
+}
 
 // URL 고정됨 (설정 불필요)
 
